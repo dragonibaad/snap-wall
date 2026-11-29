@@ -176,6 +176,7 @@ Before submitting or deploying changes, run:
 npm run lint
 npm run build
 ```
+
 ## Dependency audit notes
 
 `npm audit` reports high and critical findings in `@aws-amplify/*` backend
