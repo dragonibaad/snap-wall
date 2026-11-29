@@ -55,14 +55,14 @@ All new confirmed users are added to `USERS` by the post-confirmation Lambda tri
 
 The Amplify backend is defined under [`amplify/`](./amplify):
 
-| Path | Purpose |
-| --- | --- |
-| [`amplify/auth/resource.ts`](./amplify/auth/resource.ts) | Configures Cognito, Google sign-in, groups, and triggers |
-| [`amplify/data/resource.ts`](./amplify/data/resource.ts) | Defines the AppSync `Photo` model |
-| [`amplify/storage/resource.ts`](./amplify/storage/resource.ts) | Configures the S3 picture storage path |
-| [`amplify/functions/post-confirmation/`](./amplify/functions/post-confirmation) | Adds confirmed users to the `USERS` group |
-| [`amplify/functions/stats/`](./amplify/functions/stats) | Counts objects stored in S3 |
-| [`amplify/backend.ts`](./amplify/backend.ts) | Builds the backend, REST API, alarm, and dashboard |
+| Path                                                                            | Purpose                                                  |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| [`amplify/auth/resource.ts`](./amplify/auth/resource.ts)                        | Configures Cognito, Google sign-in, groups, and triggers |
+| [`amplify/data/resource.ts`](./amplify/data/resource.ts)                        | Defines the AppSync `Photo` model                        |
+| [`amplify/storage/resource.ts`](./amplify/storage/resource.ts)                  | Configures the S3 picture storage path                   |
+| [`amplify/functions/post-confirmation/`](./amplify/functions/post-confirmation) | Adds confirmed users to the `USERS` group                |
+| [`amplify/functions/stats/`](./amplify/functions/stats)                         | Counts objects stored in S3                              |
+| [`amplify/backend.ts`](./amplify/backend.ts)                                    | Builds the backend, REST API, alarm, and dashboard       |
 
 The deployed resource configuration is generated in [`amplify_outputs.json`](./amplify_outputs.json).
 
@@ -159,14 +159,14 @@ To test the alarm, set `FORCE_ERROR=true` in the stats Lambda environment tempor
 
 ## Available scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Type-check and create a production build |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format project files with Prettier |
-| `npm run format:check` | Check formatting without changing files |
+| Command                | Description                              |
+| ---------------------- | ---------------------------------------- |
+| `npm run dev`          | Start the Vite development server        |
+| `npm run build`        | Type-check and create a production build |
+| `npm run preview`      | Preview the production build locally     |
+| `npm run lint`         | Run ESLint                               |
+| `npm run format`       | Format project files with Prettier       |
+| `npm run format:check` | Check formatting without changing files  |
 
 ## Validation
 
