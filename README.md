@@ -1,73 +1,178 @@
-# React + TypeScript + Vite
+# Snap Wall
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Snap Wall is a serverless photo-sharing application built with React, TypeScript, Vite, and AWS Amplify Gen 2.
 
-Currently, two official plugins are available:
+Authenticated users can:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Sign in with email and password or Google
+- Upload images to Amazon S3
+- View the uploaded photo wall
+- See the total number of stored photos
+- Sign out from the application
 
-## React Compiler
+## Architecture
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend:** React 19, TypeScript, Vite, and Amplify UI
+- **Authentication:** Amazon Cognito user pool
+- **Database:** AppSync GraphQL API and Amplify data model
+- **Storage:** Amazon S3
+- **REST API:** API Gateway and an AWS Lambda function
+- **Monitoring:** CloudWatch alarm and dashboard
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```text
+React/Vite
+    |
+    +-- Cognito ---------------- Authentication
+    |
+    +-- AppSync ------------------ Photo metadata
+    |
+    +-- S3 ----------------------- Image files
+    |
+    +-- API Gateway / Lambda ---- Photo statistics
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### Data model
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+The `Photo` model stores:
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+- `caption`
+- `s3Key`
+- `createdAt`
+- `updatedAt`
+
+Authenticated users can read photo records. The owner of a record can create or delete it.
+
+### Authentication groups
+
+Cognito uses two groups:
+
+- `USERS` - assigned automatically after account confirmation
+- `ADMINS` - available for administrative users
+
+All new confirmed users are added to `USERS` by the post-confirmation Lambda trigger.
+
+## AWS resources
+
+The Amplify backend is defined under [`amplify/`](./amplify):
+
+| Path | Purpose |
+| --- | --- |
+| [`amplify/auth/resource.ts`](./amplify/auth/resource.ts) | Configures Cognito, Google sign-in, groups, and triggers |
+| [`amplify/data/resource.ts`](./amplify/data/resource.ts) | Defines the AppSync `Photo` model |
+| [`amplify/storage/resource.ts`](./amplify/storage/resource.ts) | Configures the S3 picture storage path |
+| [`amplify/functions/post-confirmation/`](./amplify/functions/post-confirmation) | Adds confirmed users to the `USERS` group |
+| [`amplify/functions/stats/`](./amplify/functions/stats) | Counts objects stored in S3 |
+| [`amplify/backend.ts`](./amplify/backend.ts) | Builds the backend, REST API, alarm, and dashboard |
+
+The deployed resource configuration is generated in [`amplify_outputs.json`](./amplify_outputs.json).
+
+## Prerequisites
+
+- Node.js 20 or newer
+- npm
+- An AWS account
+- AWS CLI configured with deployment credentials
+- Amplify CLI dependencies from this project
+
+## Local setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the local development server:
+
+```bash
+npm run dev
+```
+
+Vite normally opens the application at `http://localhost:5173`.
+
+## Deploy the Amplify backend
+
+Deploy through the Amplify CLI:
+
+```bash
+npx ampx sandbox
+```
+
+The sandbox command creates AWS resources and updates [`amplify_outputs.json`](./amplify_outputs.json).
+
+For an Amplify-hosted production environment, deploy the backend with the Amplify application deployment workflow and replace the placeholder hosting callback URLs described below.
+
+## Google sign-in setup
+
+Google authentication requires two Amplify secrets:
+
+```bash
+npx ampx sandbox secret set GOOGLE_CLIENT_ID
+npx ampx sandbox secret set GOOGLE_CLIENT_SECRET
+```
+
+Configure the following callback URLs in Google Cloud Console:
+
+```text
+http://localhost:5173/
+https://<your-amplify-domain>/
+```
+
+Also update `callbackUrls` and `logoutUrls` in [`amplify/auth/resource.ts`](./amplify/auth/resource.ts), and replace `https://main.REPLACE_ME.amplifyapp.com/` in [`amplify_outputs.json`](./amplify_outputs.json) with the real deployment domain.
+
+## Application workflow
+
+1. A user signs in through Cognito.
+2. The confirmed-user trigger adds the account to the `USERS` group.
+3. The frontend uploads an image under `pictures/` in S3.
+4. The frontend creates a `Photo` record through AppSync.
+5. The photo wall lists records and obtains temporary S3 URLs for display.
+6. The frontend calls `/stats` with the Cognito ID token.
+7. The Lambda counts every object under `pictures/` and returns `photoCount`.
+
+## REST endpoint
+
+The deployed REST API exposes:
+
+```http
+GET /stats
+Authorization: <Cognito ID token>
+```
+
+Example response:
+
+```json
+{
+  "photoCount": 12
+}
+```
+
+The endpoint is protected by a Cognito API Gateway authorizer and CORS is enabled for browser requests.
+
+## Monitoring
+
+The backend includes a CloudWatch dashboard named `snap-wall` that displays Lambda invocations and errors.
+
+An alarm named `StatsErrorsAlarm` enters an alarm state if the stats Lambda reports at least one error in a five-minute period.
+
+To test the alarm, set `FORCE_ERROR=true` in the stats Lambda environment temporarily. The Lambda will then intentionally throw an error. Remove the setting after testing.
+
+## Available scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check and create a production build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format project files with Prettier |
+| `npm run format:check` | Check formatting without changing files |
+
+## Validation
+
+Before submitting or deploying changes, run:
+
+```bash
+npm run lint
+npm run build
 ```
