@@ -20,7 +20,6 @@ bucket.grantRead(statsFn);
 statsFn.addEnvironment("BUCKET_NAME", bucket.bucketName);
 
 const restApi = new apigw.RestApi(apiStack, "SnapWallRestApi", {
-  restApiName: "snap-wall-rest",
   deployOptions: { stageName: "prod" },
   defaultCorsPreflightOptions: {
     allowOrigins: apigw.Cors.ALL_ORIGINS,
@@ -29,8 +28,8 @@ const restApi = new apigw.RestApi(apiStack, "SnapWallRestApi", {
   },
 });
 
-// Make API Gateway's own error responses (401/403 from the authorizer, 5xx
-// from a failed Lambda) include CORS headers, so the browser can read them.
+// Make API Gateway's own error responses include CORS headers, so the browser
+// can read 401/403 and 5xx responses.
 const corsGatewayHeaders = {
   "Access-Control-Allow-Origin": "'*'",
   "Access-Control-Allow-Headers": "'Authorization,Content-Type'",
@@ -80,7 +79,7 @@ const errorsAlarm = new cw.Alarm(apiStack, "StatsErrorsAlarm", {
 });
 
 new cw.Dashboard(apiStack, "SnapWallDashboard", {
-  dashboardName: "snap-wall",
+  dashboardName: "snap-wall-main",
 }).addWidgets(
   new cw.GraphWidget({
     title: "Stats Lambda: invocations and errors",
