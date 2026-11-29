@@ -2,6 +2,12 @@ import { ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 
 const s3 = new S3Client({});
 
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "Authorization,Content-Type",
+  "Access-Control-Allow-Methods": "GET,OPTIONS",
+};
+
 export const handler = async () => {
   // Temporary: set FORCE_ERROR=true on the Lambda to test the alarm, then remove it.
   if (process.env.FORCE_ERROR === "true") {
@@ -24,7 +30,7 @@ export const handler = async () => {
 
   return {
     statusCode: 200,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
     body: JSON.stringify({ photoCount: count }),
   };
 };
