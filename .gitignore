@@ -22,3 +22,21 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Amplify
+.amplify
+amplify_outputs.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build and test output
+coverage
+.vite
+
+# Amplify sandbox and CDK output
+cdk.out
