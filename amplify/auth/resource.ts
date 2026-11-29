@@ -3,7 +3,7 @@ import { postConfirmation } from "../functions/post-confirmation/resource";
 
 const callbackUrls = [
   "http://localhost:5173/",
-  'https://main.d1h9wkr5bg00p7.amplifyapp.com/',
+  "https://main.d1h9wkr5bg00p7.amplifyapp.com/",
 ];
 
 export const auth = defineAuth({
