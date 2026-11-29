@@ -176,3 +176,12 @@ Before submitting or deploying changes, run:
 npm run lint
 npm run build
 ```
+## Dependency audit notes
+
+`npm audit` reports high and critical findings in `@aws-amplify/*` backend
+tooling and its transitive dependencies (`@graphql-tools/utils`, `zod`,
+`@aws-blocks/*`). These packages run at build and deploy time only and are
+not bundled into the browser app. The suggested fix (`npm audit fix --force`)
+downgrades `@aws-amplify/backend` to an incompatible version, so it was not
+applied. The CI audit job checks production dependencies at critical severity.
+Revisit when Amplify publishes patched releases.
